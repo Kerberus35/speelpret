@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Nummerverdediging</title>
+  <style>
+    :root {
+      --ink: #202b46;
+      --paper: #fffbef;
+      --blue: #204e97;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      border-bottom: 12px solid #b7def4;
+      background: radial-gradient(circle, #c3ad9566 1px, transparent 1.5px) 0 0 / 24px 24px;
+    }
+
+    main { width: min(100% - 24px, 1000px); margin: auto; padding: 14px 0 26px; }
+    :focus-visible { outline: 3px solid #572cb1; outline-offset: 3px; }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: .45em;
+      min-height: 44px;
+      padding: 0 13px;
+      border: 2px solid currentColor;
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--blue);
+      font-weight: 850;
+      text-decoration: none;
+    }
+
+    .back:hover { text-decoration: underline; }
+
+    h1 {
+      margin: 1px 0 14px;
+      color: var(--blue);
+      font-size: clamp(1.95rem, 7.7vw, 4.4rem);
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: -.065em;
+      text-align: center;
+    }
+
+    .game {
+      padding: clamp(8px, 1.5vw, 15px);
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      background: #fffdfa;
+      box-shadow: 0 6px var(--ink);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px 18px;
+      margin-bottom: 10px;
+    }
+
+    .level { width: min(100%, 440px); }
+    .level label, .level-marks {
+      display: flex;
+      justify-content: space-between;
+      gap: 5px;
+      font-size: .79rem;
+      font-weight: 850;
+    }
+
+    .level input {
+      display: block;
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .stats li {
+      display: flex;
+      align-items: center;
+      gap: .35em;
+      padding: 6px 9px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #ffedb5;
+      font-size: .86rem;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .stats li:nth-child(2) { background: #eadeff; }
+    .stats li:nth-child(3) { background: #d3f0ce; }
+    .stats strong { font-variant-numeric: tabular-nums; }
+
+    .pace-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px 14px;
+      grid-column: 1 / -1;
+    }
+
+    .switches {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2px 9px;
+      flex: 1 1 220px;
+      max-width: 290px;
+      color: var(--blue);
+      font-size: .79rem;
+      font-weight: 850;
+    }
+
+    .pace meter {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 13px;
+      accent-color: var(--blue);
+    }
+
+    .switches label, .switches button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 3px 9px;
+      border: 2px solid #8a9db7;
+      border-radius: 9px;
+      background: #edf5fd;
+      font-size: .83rem;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .switches input { margin: 0; width: 16px; height: 16px; accent-color: var(--blue); }
+    .switches label:has(input:checked) { background: #d3f0ce; }
+    .switches button[aria-pressed="false"] { background: #f5f0e9; }
+
+    .stage {
+      position: relative;
+      isolation: isolate;
+      height: clamp(400px, 52vw, 560px);
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      background: #c9ecfb;
+    }
+
+    canvas, .problems, .overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+    canvas, .problems { pointer-events: none; }
+
+    .problem {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      min-width: 62px;
+      min-height: 34px;
+      padding: 3px 7px;
+      border: 2px solid var(--ink);
+      border-radius: 11px;
+      background: #fff5c8;
+      box-shadow: 0 3px #8e5828;
+      color: var(--ink);
+      font-size: clamp(.88rem, 2.45vw, 1.35rem);
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+    }
+
+    .problem.urgent { background: #ffc9b7; }
+    .problem.hit { background: #bbf1c7; box-shadow: 0 3px #3b805e; }
+
+    .overlay {
+      display: grid;
+      place-items: start center;
+      padding: clamp(24px, 7vw, 73px) 12px 0;
+    }
+
+    .overlay-card {
+      width: min(100%, 330px);
+      padding: 12px 14px;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      background: #fffaf0;
+      box-shadow: 0 4px var(--ink);
+      text-align: center;
+    }
+
+    .overlay h2 { margin: 0; color: var(--blue); font-size: clamp(1.25rem, 4.6vw, 1.75rem); }
+    .overlay p { margin: 5px 0 10px; font-size: .92rem; font-weight: 700; }
+
+    button, .answer {
+      min-height: 44px;
+      border: 2px solid var(--ink);
+      border-bottom-width: 4px;
+      border-radius: 10px;
+      color: var(--ink);
+      background: #fffdfa;
+      font: inherit;
+      font-weight: 850;
+      touch-action: manipulation;
+    }
+
+    button { padding: 4px 11px; cursor: pointer; }
+    button:not(:disabled):hover { filter: brightness(.95); }
+    button:not(:disabled):active { border-bottom-width: 2px; }
+    button:disabled { opacity: .63; cursor: default; }
+    .primary { color: #fff; background: var(--blue); }
+
+    .answer-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .answer-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .answer-fields label { font-size: .9rem; font-weight: 850; }
+    .answer { width: 70px; padding: 2px 6px; font-size: 1.25rem; text-align: center; }
+    .answer[readonly] { background: #f5f0e9; }
+
+    .status { min-height: 1.3em; margin: 8px 0 0; font-size: .86rem; font-weight: 750; }
+    .keys { display: none; }
+    .credit { margin: 15px 3px 0; font-size: .83rem; }
+    .credit a { color: var(--blue); }
+
+    @media (max-width: 660px) {
+      h1 { margin-top: 8px; }
+      .toolbar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .stage { height: clamp(350px, 44svh, 410px); }
+      .problem { min-width: 0; padding-inline: 4px; font-size: clamp(.73rem, 3.6vw, .88rem); }
+    }
+
+    @media (max-width: 660px), (pointer: coarse) {
+      .keys {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 5px;
+        margin-top: 8px;
+      }
+      .keys button { padding-inline: 2px; }
+      .keys .key-submit { font-size: .81rem; }
+      .answer-fields button { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../index.html"><span aria-hidden="true">←</span> Alle spelletjes</a>
+    <h1>Nummerverdediging</h1>
+    <section class="game" aria-label="Rekenspel">
+      <div class="toolbar">
+        <div class="level">
+          <label for="level">Getallenbereik <span id="level-name">Minder dan 10</span></label>
+          <input id="level" type="range" min="0" max="3" step="1" value="0" aria-valuetext="Minder dan 10">
+          <div class="level-marks" aria-hidden="true"><span>&lt;10</span><span>10–20</span><span>20–30</span><span>30–100</span></div>
+        </div>
+        <ul class="stats">
+          <li>Score <strong id="score">0</strong></li>
+          <li id="record-stat">Record <strong id="record">0</strong></li>
+          <li>Dorpen <strong id="villages">4/4</strong></li>
+        </ul>
+        <div class="pace-controls">
+          <div class="switches">
+            <label><input id="practice" type="checkbox"> Oefenstand</label>
+            <button type="button" id="sound" aria-pressed="true">Geluid aan</button>
+          </div>
+          <div class="pace">
+            <label for="pace">Moeilijkheidsgraad</label>
+            <span id="pace-label" aria-hidden="true">Rustig</span>
+            <meter id="pace" min="0" max="100" value="30">30%</meter>
+          </div>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div class="problems" role="group" aria-label="Vallende sommen"></div>
+        <div class="overlay">
+          <div class="overlay-card">
+            <h2 id="overlay-title">Red de dorpen!</h2>
+            <p id="overlay-message">Los de sommen op voor ze de dorpen raken.</p>
+            <button type="button" class="primary" id="start">Spelen</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="answer-form" autocomplete="off">
+        <div class="answer-fields">
+          <label for="answer">Antwoord</label>
+          <input class="answer" id="answer" type="text" inputmode="none" maxlength="3" spellcheck="false" readonly>
+          <button type="submit" class="primary" id="submit" disabled>Schiet ↵</button>
+        </div>
+        <button type="button" id="pause" disabled>Pauze</button>
+      </form>
+      <div class="keys" role="group" aria-label="Schermtoetsen">
+        <button type="button" data-key="1" disabled>1</button>
+        <button type="button" data-key="2" disabled>2</button>
+        <button type="button" data-key="3" disabled>3</button>
+        <button type="button" data-key="4" disabled>4</button>
+        <button type="button" data-key="5" disabled>5</button>
+        <button type="button" data-key="back" aria-label="Wissen" disabled>⌫</button>
+        <button type="button" data-key="6" disabled>6</button>
+        <button type="button" data-key="7" disabled>7</button>
+        <button type="button" data-key="8" disabled>8</button>
+        <button type="button" data-key="9" disabled>9</button>
+        <button type="button" data-key="0" disabled>0</button>
+        <button type="button" class="primary key-submit" data-key="fire" disabled>Schiet</button>
+      </div>
+      <p class="status" id="status" role="status">Typ het antwoord en druk op Enter, of gebruik Schiet.</p>
+    </section>
+    <p class="credit">Spelinspiratie <a href="https://www.tux4kids.com/tuxmath.html">TuxMath</a> van Tux4Kids.</p>
+  </main>
+
+  <script src="landschap.js"></script>
+  <script src="geluid.js"></script>
+  <script src="spel.js"></script>
+</body>
+</html>

@@ -124,7 +124,8 @@ h1 span::after {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 28px;
-  margin: 0;
+  width: min(100%, 860px);
+  margin: 0 auto;
   padding: 0;
   list-style: none;
 }
@@ -164,6 +165,109 @@ h1 span::after {
   --action: #b8efd9;
   --pattern: #7fceb7;
   --spark: #267c6d;
+}
+
+.game-animals {
+  --art: #ffd1e7;
+  --action: #ffd1e7;
+  --pattern: #e6a8c9;
+  --spark: #a13b75;
+}
+
+.game-defense {
+  --art: #c5eafb;
+  --action: #c5eafb;
+  --pattern: #91c6df;
+  --spark: #3079a7;
+}
+
+.defense-scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 23px;
+  width: min(91%, 290px);
+  min-height: 145px;
+}
+
+.defense-sum {
+  padding: .15em .42em;
+  border: 2px solid currentColor;
+  border-radius: 12px;
+  background: #ffe599;
+  box-shadow: 0 4px currentColor;
+  font-size: clamp(1.7rem, 3.8vw, 2.45rem);
+  font-weight: 900;
+  line-height: 1;
+  transform: rotate(-10deg);
+}
+
+.defense-houses {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 4px;
+  width: 76%;
+  padding: 5px 10px 12px;
+  border-radius: 0 0 45% 45%;
+  background: linear-gradient(transparent 62%, #a8d58a 62%);
+}
+
+.defense-houses i {
+  position: relative;
+  width: 30px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  background: #ffd5a1;
+  box-shadow: inset 0 -4px #dca87f;
+}
+
+.defense-houses i:nth-child(2) { height: 34px; background: #ffaec1; box-shadow: inset 0 -4px #dc839e; }
+
+.defense-houses i::before {
+  position: absolute;
+  inset: auto -3px 100%;
+  height: 14px;
+  background: #794d70;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  content: "";
+}
+
+.defense-houses i::after {
+  position: absolute;
+  inset: auto auto 0 35%;
+  width: 30%;
+  height: 55%;
+  border-radius: 4px 4px 0 0;
+  background: #765671;
+  content: "";
+}
+
+.game-defense .game-label { font-size: clamp(1.16rem, 2vw, 1.3rem); overflow-wrap: anywhere; }
+
+.animal-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(94%, 290px);
+  min-height: 145px;
+}
+
+.animal-art img {
+  display: block;
+  width: 73%;
+  max-height: 169px;
+  aspect-ratio: 1.4;
+  object-fit: cover;
+  object-position: center 40%;
+  border: 2px solid currentColor;
+  border-radius: 12px;
+  padding: 5px 5px 12px;
+  background: #fffaf0;
+  box-shadow: 0 5px currentColor;
+  transform: rotate(-8deg);
 }
 
 .scale-art {
@@ -387,6 +491,14 @@ h1 span::after {
 @media (min-width: 936px) {
   .game-label { font-size: 1.3rem; }
   .game-arrow { width: 40px; height: 40px; }
+}
+
+@media (min-width: 1220px) {
+  .brand, main { width: min(100% - 40px, 1220px); }
+  .games {
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
