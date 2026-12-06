@@ -1,0 +1,7 @@
+# Local agent files
+AGENTS.md
+/.agents/
+/.codex/
+
+# Audio source files
+*.mp3
